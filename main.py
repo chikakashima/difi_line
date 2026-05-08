@@ -106,30 +106,15 @@ def health_check():
 @app.post("/webhook")
 async def line_webhook(request: Request):
     body = await request.body()
+    print("WEBHOOK RECEIVED")
     print(body)
-    
-    signature = request.headers.get("X-Line-Signature")
-
-    # if not verify_line_signature(body, signature):
-    #   raise HTTPException(status_code=400, detail="Invalid signature")
 
     data = await request.json()
     events = data.get("events", [])
 
     for event in events:
-        if event.get("type") != "message":
-            continue
+        user_id = event.get("source", {}).get("userId", "")
+        print("LINE_TO_USER_ID:", user_id)
 
-        message = event.get("message", {})
-        if message.get("type") != "text":
-            continue
-
-        user_message = message.get("text", "")
-        reply_token = event.get("replyToken", "")
-        user_id = event.get("source", {}).get("userId", "line-user")
-
-        ai_answer = call_dify(user_message, user_id)
-        reply_to_line(reply_token, ai_answer)
-  
     return {"status": "ok"}
 
