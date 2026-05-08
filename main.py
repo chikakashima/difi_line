@@ -106,6 +106,8 @@ def health_check():
 @app.post("/webhook")
 async def line_webhook(request: Request):
     body = await request.body()
+    print(body)
+    
     signature = request.headers.get("X-Line-Signature")
 
     # if not verify_line_signature(body, signature):
@@ -128,5 +130,6 @@ async def line_webhook(request: Request):
 
         ai_answer = call_dify(user_message, user_id)
         reply_to_line(reply_token, ai_answer)
-
+  
     return {"status": "ok"}
+
